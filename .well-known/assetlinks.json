@@ -1,0 +1,14 @@
+[
+    {
+        "target":  {
+                       "sha256_cert_fingerprints":  [
+                                                        "4B:64:43:77:EC:17:F1:6F:BF:D2:5C:8B:51:6C:F5:F3:30:A7:74:B7:F7:97:0B:F8:01:36:EE:00:56:34:98:8C"
+                                                    ],
+                       "namespace":  "android_app",
+                       "package_name":  "es.ugr.npi.demomapa"
+                   },
+        "relation":  [
+                         "delegate_permission/common.handle_all_urls"
+                     ]
+    }
+]
