@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edificio Auxiliar · ETSIITour</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172541; background: #f0f3f8; }
+  body { margin: 0 auto; max-width: 39rem; padding: 1.25rem; }
+  h1 { margin: .25rem 0; font-size: 2rem; }
+  p { line-height: 1.45; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 1rem; background: #fff; }
+  ol { padding-left: 1.5rem; }
+  li { padding: .5rem .3rem; line-height: 1.45; }
+  a { color: #0045a8; font-weight: 650; }
+  footer { margin-top: 1.5rem; font-size: .9rem; }
+</style>
+<main>
+  <h1 id="titulo">Edificio Auxiliar</h1>
+  <p id="resumen">A pie desde la entrada principal de la ETSIIT</p>
+  <canvas id="mapa" width="720" height="430" aria-hidden="true"></canvas>
+  <ol id="pasos"></ol>
+  <p><a id="mapas" href="https://www.google.com/maps/">Abrir indicaciones en Google Maps</a></p>
+  <footer><a href="https://www.openstreetmap.org/copyright">© Colaboradores de OpenStreetMap</a></footer>
+</main>
+<script id="ruta" type="application/json">{"coordenadas":[37.1968793,-3.6244873,37.1968316,-3.6244574,37.1968391,-3.6244386,37.1967482,-3.6243829,37.1967414,-3.6244008,37.1966295,-3.6243306,37.1966172,-3.6243623,37.1966168,-3.6243723,37.1966195,-3.6244145,37.1966267,-3.6244417,37.1966829,-3.6244762,37.1966120,-3.6246608,37.1965861,-3.6247356,37.1965746,-3.6247859,37.1965749,-3.6248199,37.1965871,-3.6248940,37.1965772,-3.6248956,37.1965203,-3.6249294,37.1964709,-3.6249748,37.1964377,-3.6250575,37.1964323,-3.6251468,37.1964495,-3.6252275,37.1964906,-3.6252990,37.1965428,-3.6253466,37.1965722,-3.6253640,37.1965559,-3.6254055,37.1964911,-3.6255707,37.1974014,-3.6261130,37.1974229,-3.6261584,37.1974200,-3.6262014,37.1973530,-3.6262554,37.1973778,-3.6263021,37.1974594,-3.6264575,37.1974829,-3.6264405,37.1975131,-3.6264351,37.1975344,-3.6264425,37.1975527,-3.6264627,37.1975614,-3.6264914,37.1974973,-3.6271554,37.1974581,-3.6275168,37.1974039,-3.6285805,37.1974472,-3.6285817,37.1975257,-3.6285849,37.1974665,-3.6297263,37.1974893,-3.6298187,37.1976984,-3.6299807,37.1978546,-3.6300986],"pasos":[{"punto":0,"giro":"salir","es":"Sal de la ETSIIT por la rampa hacia Daniel Saucedo Aranda.","en":"Leave the ETSIIT via the ramp towards Daniel Saucedo Aranda."},{"punto":11,"giro":"cruzar","es":"Cruza Daniel Saucedo Aranda por los pasos de la isleta.","en":"Cross Daniel Saucedo Aranda using the crossings at the traffic island."},{"punto":25,"giro":"cruzar","es":"Cruza Miguel González Pareja por los pasos y gira a la derecha.","en":"Use the crossings on Miguel González Pareja, then turn right."},{"punto":31,"giro":"cruzar","es":"Cruza Aquilino Morcillo Herrera y sigue por Eduardo Molina Fajardo.","en":"Cross Aquilino Morcillo Herrera and continue along Eduardo Molina Fajardo."},{"punto":41,"giro":"cruzar","es":"Cruza hacia la acera norte y sigue hasta Juan Osorio Bueno.","en":"Cross to the north pavement and continue to Juan Osorio Bueno."},{"punto":45,"giro":"recto","es":"Sigue por la acera de Juan Osorio Bueno.","en":"Continue along the pavement on Juan Osorio Bueno."},{"punto":46,"giro":"llegar","es":"Edificio Auxiliar, junto a la acera de Juan Osorio Bueno.","en":"Auxiliary Building, beside the pavement on Juan Osorio Bueno."}]}</script>
+<script>
+  const en = navigator.language.startsWith('en');
+  const ruta = JSON.parse(document.querySelector('#ruta').textContent);
+  const puntos = [];
+  for (let i = 0; i < ruta.coordenadas.length; i += 2) puntos.push(ruta.coordenadas.slice(i, i + 2));
+  const [lat0, lon0] = puntos[0];
+  const plano = puntos.map(([lat, lon]) => [(lon - lon0) * Math.cos(lat0 * Math.PI / 180), lat0 - lat]);
+  const xs = plano.map(p => p[0]);
+  const ys = plano.map(p => p[1]);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const ancho = Math.max(...xs) - minX, alto = Math.max(...ys) - minY;
+  const canvas = document.querySelector('#mapa');
+  const ctx = canvas.getContext('2d');
+  const escala = Math.min((canvas.width - 100) / ancho, (canvas.height - 105) / alto);
+  const pantalla = plano.map(([x, y]) => [
+    (x - minX - ancho / 2) * escala + canvas.width / 2,
+    (y - minY - alto / 2) * escala + canvas.height / 2
+  ]);
+  ctx.beginPath();
+  pantalla.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#2068ce';
+  ctx.stroke();
+  ctx.font = 'bold 19px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [i, paso] of ruta.pasos.entries()) {
+    const [x, y] = pantalla[paso.punto];
+    ctx.beginPath();
+    ctx.arc(x, y, 15, 0, 2 * Math.PI);
+    ctx.fillStyle = i === 0 ? '#a64b00' : i + 1 === ruta.pasos.length ? '#145d4a' : '#17335e';
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(i + 1, x, y);
+    const elemento = document.createElement('li');
+    elemento.textContent = en ? paso.en : paso.es;
+    document.querySelector('#pasos').append(elemento);
+  }
+  const maps = document.querySelector('#mapas');
+  const parametros = new URLSearchParams({ api: '1', origin: puntos[0].join(','),
+    destination: puntos[puntos.length - 1].join(','), travelmode: 'walking' });
+  maps.href = 'https://www.google.com/maps/dir/?' + parametros;
+  if (en) {
+    document.documentElement.lang = 'en';
+    document.title = 'Auxiliary Building · ETSIITour';
+    document.querySelector('#titulo').textContent = 'Auxiliary Building';
+    document.querySelector('#resumen').textContent = 'Walking from the ETSIIT main entrance';
+    maps.textContent = 'Open directions in Google Maps';
+  }
+</script>
+</html>
